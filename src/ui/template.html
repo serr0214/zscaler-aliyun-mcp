@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zscaler Alibaba Cloud Visual Architect</title>
+  <style>
+    :root {
+      --bg-0: var(--color-background-primary, #0b1120);
+      --bg-1: var(--color-background-secondary, #111827);
+      --bg-2: var(--color-background-tertiary, #1e293b);
+      --txt-0: var(--color-text-primary, #f1f5f9);
+      --txt-1: var(--color-text-secondary, #94a3b8);
+      --txt-2: var(--color-text-tertiary, #64748b);
+      --bdr: var(--color-border-primary, #283548);
+      --accent: #0d9488;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --indigo: #6366f1;
+      --radius: 10px;
+      --font: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-0: var(--color-background-primary, #f8fafc);
+      --bg-1: var(--color-background-secondary, #ffffff);
+      --bg-2: var(--color-background-tertiary, #f1f5f9);
+      --txt-0: var(--color-text-primary, #0f172a);
+      --txt-1: var(--color-text-secondary, #475569);
+      --txt-2: var(--color-text-tertiary, #64748b);
+      --bdr: var(--color-border-primary, #e2e8f0);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg-0);
+      color: var(--txt-0);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-1);
+      border: 1px solid var(--bdr);
+      border-radius: var(--radius);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--txt-1);
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-2);
+      color: var(--txt-1);
+      border: 1px solid var(--bdr);
+    }
+    .mode-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--bdr);
+      border-radius: var(--radius);
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--txt-1);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--bdr);
+      background: var(--bg-0);
+      color: var(--txt-0);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--bdr);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn.secondary {
+      background: var(--bg-2);
+      color: var(--txt-0);
+    }
+
+    .path-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--bdr);
+      background: var(--bg-1);
+      color: var(--txt-1);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill.active {
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .pill[data-path="zpa-inbound"].active { background: var(--accent); border-color: var(--accent); }
+    .pill[data-path="direct-antiloop"].active { background: var(--amber); border-color: var(--amber); color: #111827; }
+    .pill[data-path="n1-failover"].active { background: var(--indigo); border-color: var(--indigo); }
+
+    .card {
+      background: var(--bg-1);
+      border: 1px solid var(--bdr);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-hd {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--bdr);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-hd h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .svg-wrap {
+      padding: 8px;
+      background: #0f172a;
+      overflow-x: auto;
+    }
+    .svg-wrap svg {
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+      display: block;
+    }
+    .dim { opacity: 0.18; transition: opacity 0.2s; }
+    .hi { opacity: 1; transition: opacity 0.2s; }
+
+    .path-caption {
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--txt-1);
+      border-top: 1px solid var(--bdr);
+      background: var(--bg-2);
+    }
+    .path-caption strong { color: var(--txt-0); }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      border-bottom: 1px solid var(--bdr);
+      background: var(--bg-2);
+      padding: 6px 8px 0;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 7px 7px 0 0;
+      background: transparent;
+      color: var(--txt-1);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--bg-1);
+      color: var(--txt-0);
+      border-color: var(--bdr);
+    }
+    .tab-panel {
+      display: none;
+      padding: 14px;
+    }
+    .tab-panel.active { display: block; }
+
+    .rt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 12px;
+    }
+    .rt-box {
+      border: 1px solid var(--bdr);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-0);
+    }
+    .rt-title {
+      padding: 7px 10px;
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--bdr);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .rt-title span {
+      display: block;
+      font-weight: 400;
+      color: var(--txt-1);
+      font-size: 10.5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th, td {
+      padding: 6px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--bdr);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-2);
+      color: var(--txt-1);
+      font-weight: 600;
+      font-size: 11px;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono { font-family: var(--mono); font-size: 11px; }
+
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .alert {
+      border: 1px solid var(--bdr);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--bg-0);
+    }
+    .alert.warn { border-left-color: var(--amber); }
+    .alert.info { border-left-color: var(--accent); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #991b1b;
+      color: #fecaca;
+      margin-right: 6px;
+    }
+    .badge.ok { background: #115e59; color: #99f6e4; }
+    .alert h3 { margin: 0 0 6px; font-size: 12.5px; }
+    .alert ul { margin: 6px 0 0; padding-left: 18px; color: var(--txt-1); font-size: 11.5px; }
+    .alert li { margin-bottom: 4px; }
+
+    pre.code-out {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--bdr);
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+      max-height: 390px;
+    }
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-toast {
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .err-msg {
+      color: #f87171;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Zscaler on Alibaba Cloud · Interactive Architect</h1>
+        <p>Multi-AZ CEN TR (Appliance Mode) · Dual Route-Table Anti-Loop · Branch Connector &amp; ZPA Reference</p>
+      </div>
+      <div class="mode-pill">
+        <span class="mode-dot"></span>
+        <span id="host-mode-label">Standalone Demo</span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="field">
+        <label for="in-region">Region</label>
+        <input id="in-region" type="text" value="cn-shanghai" />
+      </div>
+      <div class="field">
+        <label for="in-app-cidr">App VPC CIDR</label>
+        <input id="in-app-cidr" type="text" value="10.20.0.0/24" />
+      </div>
+      <div class="field">
+        <label for="in-conn-cidr">Connector VPC CIDR</label>
+        <input id="in-conn-cidr" type="text" value="10.10.0.0/24" />
+      </div>
+      <div class="field">
+        <label for="in-bc-count">Branch Connector Nodes</label>
+        <select id="in-bc-count">
+          <option value="2">2 Nodes (Active/Active /1 Split)</option>
+          <option value="3" selected>3 Nodes (/1 Split + 0/0 Standby)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="in-mode">Topology Mode</label>
+        <select id="in-mode">
+          <option value="bc-no-gwlb" selected>No GWLB (Custom RT)</option>
+          <option value="gwlb-experimental">GWLB (NO-GO Gap Analysis)</option>
+          <option value="vpn-dual-tunnel">IPsec VPN Dual Tunnel</option>
+        </select>
+      </div>
+      <div class="field">
+        <button id="btn-apply" class="btn" style="width:100%">Update Topology</button>
+      </div>
+    </section>
+    <div id="err-banner" class="err-msg" style="display:none"></div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>Logical Architecture &amp; Traffic Flows</h2>
+        <div class="path-pills" id="path-pills">
+          <button class="pill active" data-path="all">All Paths</button>
+          <button class="pill" data-path="zpa-inbound">ZPA Inbound</button>
+          <button class="pill" data-path="bc-zia-outbound">BC → ZIA Outbound</button>
+          <button class="pill" data-path="direct-antiloop">Direct &amp; Anti-Loop</button>
+          <button class="pill" data-path="n1-failover">N+1 Failover</button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svg-host"></div>
+      <div class="path-caption" id="path-caption"></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="routes">4-Layer Route Tables</button>
+        <button class="tab-btn" data-tab="subnets">Subnets &amp; Nodes</button>
+        <button class="tab-btn" data-tab="analysis">3-Node Bottleneck &amp; GWLB</button>
+        <button class="tab-btn" data-tab="terraform">Terraform Preview</button>
+      </div>
+      <div id="tab-routes" class="tab-panel active"></div>
+      <div id="tab-subnets" class="tab-panel"></div>
+      <div id="tab-analysis" class="tab-panel"></div>
+      <div id="tab-terraform" class="tab-panel">
+        <div class="toolbar-row">
+          <span class="mono" style="color:var(--txt-1)">Sanitized HCL preview (alicloud &gt;= 1.252.0, source_dest_check = false)</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="copy-status" class="status-toast"></span>
+            <button id="btn-copy-tf" class="btn secondary">Copy main.tf</button>
+          </div>
+        </div>
+        <pre id="tf-code" class="code-out"></pre>
+      </div>
+    </div>
+  </div>
+  <script>/*__APP_BUNDLE__*/</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "name": "zscaler-aliyun-mcp",
+  "version": "1.0.0",
+  "description": "MCP Server and interactive visual architect for Zscaler (ZIA / ZPA / Branch Connector) deployments on Alibaba Cloud.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "zscaler-aliyun-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:server": "tsc -p tsconfig.json",
+    "build:ui": "node scripts/build-ui.mjs",
+    "build:svgs": "node scripts/generate-svgs.mjs",
+    "build": "npm run build:server && npm run build:ui && npm run build:svgs",
+    "test": "node tests/smoke.mjs",
+    "security:check": "node scripts/security-check.mjs",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "mcp-apps",
+    "zscaler",
+    "zia",
+    "zpa",
+    "branch-connector",
+    "alibaba-cloud",
+    "terraform",
+    "zero-trust"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/serr0214/zscaler-aliyun-mcp.git"
+  },
+  "homepage": "https://serr0214.github.io/zscaler-aliyun-mcp/",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}
